@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Random Machine</title>
+  <style>
+    :root {
+      --ink: #1b1b1f;
+      --card: rgba(255, 255, 255, 0.85);
+      --accent: #ff5d8f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #ffd6e7, #c9e4ff);
+      transition: background 0.6s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    main {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+    h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+    .sub { margin: 0 0 24px; opacity: 0.7; }
+    .emoji {
+      font-size: 72px;
+      line-height: 1;
+      margin: 8px 0 16px;
+      transition: transform 0.3s ease;
+    }
+    .emoji.spin { transform: rotate(360deg) scale(1.15); }
+    .fact {
+      font-size: 1.1rem;
+      line-height: 1.5;
+      min-height: 4.5em;
+      margin: 0 0 16px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 8px;
+    }
+    .stat b {
+      display: block;
+      font-size: 1.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat span { font-size: 0.8rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.05em; }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 14px 32px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 93, 143, 0.35);
+      transition: transform 0.15s ease;
+    }
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(1px) scale(0.98); }
+    button:focus-visible { outline: 3px solid #1b1b1f; outline-offset: 3px; }
+    .count { margin-top: 16px; font-size: 0.85rem; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>The Random Machine</h1>
+    <p class="sub">Press the button. Get something random.</p>
+
+    <div class="emoji" id="emoji" aria-hidden="true">🎲</div>
+    <p class="fact" id="fact">Nothing rolled yet. Your fortune awaits.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="num">–</b><span>Lucky number</span></div>
+      <div class="stat"><b id="hex">#------</b><span>Color code</span></div>
+    </div>
+
+    <button id="roll" type="button">Surprise me</button>
+    <p class="count" id="count">Rolls so far: 0</p>
+  </main>
+
+  <script>
+    const emojis = ["🦄", "🐙", "🌵", "🍕", "🚀", "🎸", "🦊", "🍄", "🌈", "🧊", "🐧", "🎈", "🪐", "🥑", "🐸", "🎯"];
+
+    const facts = [
+      "Octopuses have three hearts and blue blood.",
+      "Honey found in ancient Egyptian tombs was still edible.",
+      "A group of flamingos is called a flamboyance.",
+      "Bananas are berries, but strawberries are not.",
+      "The shortest war in history lasted 38 minutes.",
+      "Sharks existed before trees did.",
+      "A day on Venus is longer than a year on Venus.",
+      "Wombat poop is cube-shaped.",
+      "There are more possible chess games than atoms in the observable universe.",
+      "Otters hold hands while they sleep so they don't drift apart.",
+      "The Eiffel Tower can grow about 15 cm taller in summer heat.",
+      "Cows have best friends and get stressed when separated from them.",
+      "Venus is the only planet that spins clockwise.",
+      "The inventor of the frisbee was turned into a frisbee after he died. (He asked for it.)",
+      "Scotland's national animal is the unicorn.",
+      "Hot water can sometimes freeze faster than cold water. This is called the Mpemba effect."
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randHex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+
+    let rolls = 0;
+
+    function roll() {
+      rolls++;
+      const color = randHex();
+      const color2 = randHex();
+
+      document.body.style.background = `linear-gradient(135deg, ${color}, ${color2})`;
+
+      const emoji = $("emoji");
+      emoji.textContent = pick(emojis);
+      emoji.classList.remove("spin");
+      void emoji.offsetWidth; // restart animation
+      emoji.classList.add("spin");
+      setTimeout(() => emoji.classList.remove("spin"), 300);
+
+      $("fact").textContent = pick(facts);
+      $("num").textContent = randInt(1, 999);
+      $("hex").textContent = color.toUpperCase();
+      $("count").textContent = `Rolls so far: ${rolls}`;
+    }
+
+    $("roll").addEventListener("click", roll);
+  </script>
+</body>
+</html>
